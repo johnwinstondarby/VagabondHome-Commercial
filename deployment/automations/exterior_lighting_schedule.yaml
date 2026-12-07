@@ -1,0 +1,62 @@
+﻿# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Localis, LLC
+# Status: Experimental
+
+blueprint:
+  name: Exterior lighting schedule
+  description: >-
+    Turns exterior lights on at sunset, with an optional offset, and off at a
+    fixed time each night. Works with light and switch entities.
+  domain: automation
+  input:
+    exterior_lights:
+      name: Exterior lights
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: light
+            - domain: switch
+    sunset_offset:
+      name: Offset from sunset
+      description: Negative values turn the lights on before sunset.
+      default:
+        hours: 0
+        minutes: 0
+        seconds: 0
+      selector:
+        duration:
+          enable_negative: true
+    off_time:
+      name: Lights off at
+      default: "23:00:00"
+      selector:
+        time: {}
+
+mode: single
+
+triggers:
+  - trigger: sun
+    event: sunset
+    offset: !input sunset_offset
+    id: lights_on
+  - trigger: time
+    at: !input off_time
+    id: lights_off
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: lights_on
+        sequence:
+          - action: homeassistant.turn_on
+            target:
+              entity_id: !input exterior_lights
+      - conditions:
+          - condition: trigger
+            id: lights_off
+        sequence:
+          - action: homeassistant.turn_off
+            target:
+              entity_id: !input exterior_lights

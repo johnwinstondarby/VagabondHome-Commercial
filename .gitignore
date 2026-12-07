@@ -1,0 +1,44 @@
+﻿# Credentials and secrets
+.env
+.env.*
+!.env.example
+secrets.yaml
+credentials.json
+*.pem
+*.key
+*.pfx
+*.p12
+id_rsa
+id_ed25519
+
+# Private operational data
+private/
+customers/
+backups/
+logs/
+*.log
+*.db
+*.sqlite*
+
+# Temporary and system files
+*.tmp
+*.bak
+~$*
+Thumbs.db
+.DS_Store
+__pycache__/
+node_modules/
+.venv/
+.local/
+.pytest_cache/
+.storage/
+*incorporation_inventory*
+*Prospectus*
+*Certificate.pdf
+*FEIN*
+automations.yaml
+scripts.yaml
+private-exports/
+corporate-records/
+*.tar
+*.tar.gz

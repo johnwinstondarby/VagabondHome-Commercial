@@ -1,0 +1,53 @@
+﻿# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Localis, LLC
+# Status: Experimental
+
+blueprint:
+  name: Garage door left open alert
+  description: >-
+    Sends a phone notification when a garage door stays open longer than the
+    chosen number of minutes. Notification only: this blueprint never closes
+    the door.
+  domain: automation
+  input:
+    garage_door:
+      name: Garage door
+      selector:
+        entity:
+          filter:
+            - domain: cover
+              device_class: garage
+    open_minutes:
+      name: Minutes open before alert
+      default: 15
+      selector:
+        number:
+          min: 1
+          max: 240
+          unit_of_measurement: min
+    notify_device:
+      name: Phone to notify
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+
+mode: restart
+
+variables:
+  door: !input garage_door
+  minutes: !input open_minutes
+
+triggers:
+  - trigger: state
+    entity_id: !input garage_door
+    to: "open"
+    for:
+      minutes: !input open_minutes
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input notify_device
+    title: Garage door open
+    message: "{{ state_attr(door, 'friendly_name') }} has been open for {{ minutes }} minutes."
